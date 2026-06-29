@@ -1,0 +1,136 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600&display=swap');
+
+:root {
+  --hp-teal:        #2A7F7F;
+  --hp-teal-dark:   #1F6060;
+  --hp-teal-tint:   #E6F4F4;
+  --hp-gold:        #E8A020;
+  --hp-gold-tint:   #FDF3E0;
+  --hp-ocean:       #0D3D3D;
+  --hp-parchment:   #F7F5F0;
+  --hp-border:      #E0DDD6;
+  --hp-body:        #1A1A1A;
+  --hp-muted:       #6B6B6B;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background-color: var(--hp-parchment);
+  color: var(--hp-body);
+  font-weight: 400;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar       { width: 5px; }
+::-webkit-scrollbar-track { background: var(--hp-parchment); }
+::-webkit-scrollbar-thumb { background: #C8E0E0; border-radius: 3px; }
+
+/* Form elements — light theme */
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="date"],
+input[type="number"],
+textarea,
+select {
+  background: #FFFFFF;
+  border: 1px solid var(--hp-border);
+  color: var(--hp-body);
+  border-radius: 8px;
+  padding: 10px 14px;
+  width: 100%;
+  font-size: 15px;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--hp-teal);
+  box-shadow: 0 0 0 3px rgba(42, 127, 127, 0.12);
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.4;
+  cursor: pointer;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--hp-teal);
+  cursor: pointer;
+}
+
+/* Progress bar */
+.progress-bar { transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+
+/* Step animation */
+@keyframes stepIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.step-enter { animation: stepIn 0.3s ease-out forwards; }
+
+/* Gold bar signature (left edge accent) */
+.gold-bar { border-left: 6px solid var(--hp-gold); }
+
+/* Teal top bar signature */
+.teal-bar-top { border-top: 4px solid var(--hp-teal); }
+
+/* Card */
+.hp-card {
+  background: #FFFFFF;
+  border: 1px solid var(--hp-border);
+  border-radius: 12px;
+  padding: 28px 32px;
+}
+
+/* Callout boxes */
+.callout-teal {
+  background: var(--hp-teal-tint);
+  border-left: 4px solid var(--hp-teal);
+  border-radius: 0 8px 8px 0;
+  padding: 12px 16px;
+}
+
+.callout-gold {
+  background: var(--hp-gold-tint);
+  border-left: 4px solid var(--hp-gold);
+  border-radius: 0 8px 8px 0;
+  padding: 12px 16px;
+}
+
+/* Select toggle buttons */
+.choice-btn {
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--hp-border);
+  background: white;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  width: 100%;
+}
+.choice-btn:hover  { border-color: var(--hp-teal); }
+.choice-btn.active {
+  border-color: var(--hp-teal);
+  background: var(--hp-teal-tint);
+}
+.choice-btn.active-warn {
+  border-color: #C9A000;
+  background: var(--hp-gold-tint);
+}
+.choice-btn.active-danger {
+  border-color: #B03030;
+  background: #FEF2F2;
+}
