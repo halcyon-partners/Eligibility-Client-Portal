@@ -1,4 +1,12 @@
 {
-  "cleanUrls": false,
-  "trailingSlash": false
+  "version": 2,
+  "builds": [
+    { "src": "*.html", "use": "@vercel/static" }
+  ],
+  "routes": [
+    { "src": "/", "dest": "/index.html" },
+    { "src": "/eligibility-check", "dest": "/halcyon-eligibility-check.html" },
+    { "src": "/portal", "dest": "/halcyon-portal.html" },
+    { "src": "/(.*)", "dest": "/$1" }
+  ]
 }
