@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Halcyon Partners — Free Eligibility Check</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --teal:#2A7F7F;--teal-d:#1f6060;--teal-tint:#E6F4F4;
+      --gold:#E8A020;--gold-d:#c98510;--gold-tint:#FDF3E0;
+      --ocean:#0D3D3D;--parchment:#F7F5F0;
+      --border:#E0DDD6;--body:#1A1A1A;--muted:#6B6B6B;
+    }
+    html,body{height:100%;overflow:hidden}
+    body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--parchment);color:var(--body)}
+
+    /* ── NAV ── */
+    .nav{
+      position:fixed;top:0;left:0;right:0;z-index:100;
+      background:#fff;border-bottom:1px solid var(--border);
+      padding:0 28px;
+      display:flex;align-items:center;justify-content:space-between;
+      height:56px;
+    }
+    .logo{display:flex;align-items:center;gap:9px;text-decoration:none}
+    .logo-text{font-size:14px;font-weight:600;color:var(--body)}
+    .nav-right{display:flex;align-items:center;gap:16px}
+    .nav-login{font-size:13px;color:var(--teal);font-weight:600;text-decoration:none;cursor:pointer}
+    .nav-login:hover{color:var(--teal-d)}
+
+    /* ── PROGRESS ── */
+    .prog-wrap{
+      position:fixed;top:56px;left:0;right:0;z-index:99;
+      height:3px;background:var(--border);
+    }
+    .prog-bar{height:100%;background:var(--teal);transition:width .45s cubic-bezier(.4,0,.2,1)}
+
+    /* ── STAGE COUNTER ── */
+    .stage-label{
+      position:fixed;top:68px;right:28px;z-index:99;
+      font-size:11px;font-weight:600;color:var(--muted);
+      letter-spacing:.06em;
+    }
+
+    /* ── SLIDES ── */
+    .slides-container{
+      position:fixed;top:59px;left:0;right:0;bottom:72px;
+      overflow:hidden;
+    }
+    .slide{
+      position:absolute;top:0;left:0;right:0;bottom:0;
+      display:flex;align-items:flex-start;justify-content:center;
+      padding:56px 24px 24px;
+      opacity:0;pointer-events:none;
+      transition:transform .42s cubic-bezier(.4,0,.2,1),opacity .42s ease;
+      transform:translateX(60px);
+      overflow-y:auto;
+    }
+    .slide.active{opacity:1;pointer-events:all;transform:translateX(0)}
+    .slide.exit-left{opacity:0;transform:translateX(-60px)}
+    .slide.enter-right{opacity:0;transform:translateX(60px)}
+
+    .slide-inner{width:100%;max-width:640px}
+
+    /* ── QUESTION TYPOGRAPHY ── */
+    .q-step{font-size:11px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px}
+    .q-headline{font-size:28px;font-weight:700;color:var(--body);line-height:1.25;margin-bottom:8px}
+    .q-sub{font-size:14px;color:var(--muted);line-height:1.65;margin-bottom:32px}
+
+    /* ── OPTION CARDS ── */
+    .options{display:flex;flex-direction:column;gap:10px}
+    .opt{
+      display:flex;align-items:center;gap:14px;
+      border:1.5px solid var(--border);border-radius:12px;
+      padding:16px 18px;background:#fff;
+      cursor:pointer;transition:all .15s;text-align:left;
+      font-family:inherit;width:100%;
+    }
+    .opt:hover{border-color:var(--teal);background:var(--teal-tint)}
+    .opt.selected{border-color:var(--teal);background:var(--teal-tint)}
+    .opt.danger{border-color:#F7C1C1}
+    .opt.danger:hover{border-color:#E24B4A;background:#FCEBEB}
+    .opt.danger.selected{border-color:#E24B4A;background:#FCEBEB}
+
+    .opt-icon{font-size:22px;flex-shrink:0;width:32px;text-align:center}
+    .opt-text{}
+    .opt-label{font-size:14px;font-weight:600;color:var(--body);display:block;line-height:1.3}
+    .opt.selected .opt-label{color:var(--teal)}
+    .opt.danger.selected .opt-label{color:#A32D2D}
+    .opt-hint{font-size:12px;color:var(--muted);display:block;margin-top:2px}
+    .opt-check{
+      margin-left:auto;flex-shrink:0;
+      width:22px;height:22px;border-radius:50%;
+      border:1.5px solid var(--border);
+      display:flex;align-items:center;justify-content:center;
+      font-size:11px;color:transparent;
+      transition:all .15s;
+    }
+    .opt.selected .opt-check{background:var(--teal);border-color:var(--teal);color:#fff}
+    .opt.danger.selected .opt-check{background:#E24B4A;border-color:#E24B4A;color:#fff}
+
+    /* ── MULTI-SELECT HINT ── */
+    .multi-hint{
+      font-size:11px;color:var(--muted);margin-bottom:14px;
+      display:flex;align-items:center;gap:5px;
+    }
+    .multi-hint::before{content:'';display:inline-block;width:12px;height:12px;
+      border:1.5px solid var(--border);border-radius:3px;background:#fff}
+
+    /* ── TEXT INPUT ── */
+    .text-input-wrap{margin-bottom:8px}
+    .text-input{
+      width:100%;border:1.5px solid var(--border);border-radius:12px;
+      padding:15px 18px;font-family:inherit;font-size:16px;color:var(--body);
+      background:#fff;transition:border-color .15s;
+    }
+    .text-input:focus{outline:none;border-color:var(--teal)}
+    .text-input-sub{font-size:12px;color:var(--muted);margin-top:6px}
+
+    /* ── DATE INPUT ── */
+    .date-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:340px}
+
+    /* ── WELCOME SLIDE ── */
+    .welcome-slide{
+      align-items:center;
+      background:var(--ocean);
+      color:#fff;
+    }
+    .welcome-slide .slide-inner{text-align:center;padding-top:40px}
+    .welcome-badge{
+      display:inline-flex;align-items:center;gap:7px;
+      background:rgba(255,255,255,.12);border-radius:20px;
+      padding:6px 14px;font-size:12px;font-weight:600;color:rgba(255,255,255,.8);
+      margin-bottom:28px;
+    }
+    .welcome-badge::before{content:'✦';color:var(--gold)}
+    .welcome-h1{font-size:36px;font-weight:700;line-height:1.2;margin-bottom:16px}
+    .welcome-h1 span{color:var(--gold)}
+    .welcome-p{font-size:15px;color:rgba(255,255,255,.7);line-height:1.7;max-width:480px;margin:0 auto 36px}
+    .welcome-features{
+      display:flex;justify-content:center;gap:28px;flex-wrap:wrap;
+      margin-bottom:44px;
+    }
+    .wf{display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,255,255,.8)}
+    .wf::before{content:'✓';color:var(--gold);font-weight:700}
+    .btn-start{
+      background:var(--gold);color:#fff;border:none;
+      border-radius:10px;padding:15px 40px;
+      font-size:15px;font-weight:700;cursor:pointer;
+      font-family:inherit;transition:background .15s;
+      display:inline-block;
+    }
+    .btn-start:hover{background:var(--gold-d)}
+    .welcome-note{font-size:12px;color:rgba(255,255,255,.4);margin-top:16px}
+
+    /* ── RESULTS SLIDE ── */
+    .result-card{
+      border-radius:16px;padding:32px;margin-bottom:20px;
+      border:1.5px solid;
+    }
+    .result-card.eligible{background:#F2FAF0;border-color:#C0DD97}
+    .result-card.review  {background:var(--gold-tint);border-color:#FAC775}
+    .result-card.blocked {background:#FCEBEB;border-color:#F7C1C1}
+    .result-icon{font-size:40px;margin-bottom:12px}
+    .result-badge{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+    .result-card.eligible .result-badge{color:#3B6D11}
+    .result-card.review   .result-badge{color:#854F0B}
+    .result-card.blocked  .result-badge{color:#A32D2D}
+    .result-h2{font-size:22px;font-weight:700;margin-bottom:8px}
+    .result-card.eligible .result-h2{color:#3B6D11}
+    .result-card.review   .result-h2{color:#854F0B}
+    .result-card.blocked  .result-h2{color:#A32D2D}
+    .result-p{font-size:14px;color:var(--muted);line-height:1.7}
+
+    .result-flags{margin-bottom:20px}
+    .result-flag{
+      border-radius:10px;border:1px solid;padding:13px 16px;margin-bottom:8px;
+    }
+    .result-flag.blocker{background:#FCEBEB;border-color:#F7C1C1}
+    .result-flag.caution{background:var(--gold-tint);border-color:#FAC775}
+    .result-flag-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}
+    .result-flag.blocker .result-flag-label{color:#A32D2D}
+    .result-flag.caution .result-flag-label{color:#854F0B}
+    .result-flag-title{font-size:13px;font-weight:600;color:var(--body)}
+    .result-flag-detail{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.6}
+
+    .next-steps-card{
+      background:#fff;border:1px solid var(--border);border-radius:16px;
+      padding:24px;margin-bottom:20px;
+    }
+    .next-steps-card h3{font-size:15px;font-weight:700;margin-bottom:16px}
+    .ns-step{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+    .ns-num{
+      width:26px;height:26px;border-radius:50%;
+      background:var(--teal);color:#fff;
+      font-size:12px;font-weight:700;
+      display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    }
+    .ns-text{}
+    .ns-title{font-size:13px;font-weight:600;color:var(--body)}
+    .ns-sub{font-size:12px;color:var(--muted);margin-top:1px}
+
+    .ocean-cta{
+      background:var(--ocean);border-radius:16px;padding:28px;
+      position:relative;overflow:hidden;margin-bottom:20px;
+    }
+    .ocean-cta::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--gold)}
+    .ocean-cta h3{color:#fff;font-size:17px;font-weight:700;margin-bottom:6px;padding-left:14px}
+    .ocean-cta p{color:rgba(255,255,255,.7);font-size:13px;margin-bottom:18px;padding-left:14px;line-height:1.65}
+    .cta-btn-row{padding-left:14px;display:flex;gap:10px;flex-wrap:wrap}
+    .btn-cta-gold{
+      background:var(--gold);color:#fff;border:none;
+      border-radius:8px;padding:11px 24px;
+      font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;
+      transition:background .15s;text-decoration:none;display:inline-block;
+    }
+    .btn-cta-gold:hover{background:var(--gold-d)}
+    .btn-cta-ghost{
+      background:transparent;color:rgba(255,255,255,.7);
+      border:1px solid rgba(255,255,255,.25);border-radius:8px;
+      padding:11px 20px;font-size:13px;font-weight:600;cursor:pointer;
+      font-family:inherit;transition:all .15s;
+    }
+    .btn-cta-ghost:hover{color:#fff;border-color:rgba(255,255,255,.5)}
+
+    /* ── BOTTOM NAV ── */
+    .bottom-nav{
+      position:fixed;bottom:0;left:0;right:0;z-index:100;
+      background:#fff;border-top:1px solid var(--border);
+      padding:12px 28px;
+      display:flex;align-items:center;justify-content:space-between;
+      height:72px;
+    }
+    .btn-back{
+      background:#fff;color:var(--teal);border:1.5px solid var(--teal);
+      border-radius:8px;padding:10px 22px;
+      font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;
+      transition:background .15s;
+    }
+    .btn-back:hover{background:var(--teal-tint)}
+    .btn-back[disabled]{visibility:hidden}
+    .btn-next{
+      background:var(--teal);color:#fff;border:none;
+      border-radius:8px;padding:10px 28px;
+      font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;
+      transition:background .15s;
+    }
+    .btn-next:hover{background:var(--teal-d)}
+    .btn-next[disabled]{background:#C5D9D9;cursor:not-allowed}
+    .btn-submit{
+      background:var(--gold);color:#fff;border:none;
+      border-radius:8px;padding:10px 28px;
+      font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;
+      transition:background .15s;
+    }
+    .btn-submit:hover{background:var(--gold-d)}
+    .btn-restart{
+      background:#fff;color:var(--muted);border:1px solid var(--border);
+      border-radius:8px;padding:10px 20px;
+      font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;
+    }
+    .hidden{display:none!important}
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a class="logo" href="halcyon-portal.html">
+    <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+      <rect width="32" height="32" rx="8" fill="#0D3D3D"/>
+      <path d="M8 22 Q16 8 24 22" stroke="#2A7F7F" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <circle cx="24" cy="22" r="3" fill="#E8A020"/>
+    </svg>
+    <span class="logo-text">Halcyon Partners</span>
+  </a>
+  <div class="nav-right">
+    <a class="nav-login" href="halcyon-portal.html">Sign in →</a>
+  </div>
+</nav>
+
+<div class="prog-wrap"><div class="prog-bar" id="prog-bar" style="width:0%"></div></div>
+<div class="stage-label" id="stage-label"></div>
+
+<!-- ═══ SLIDES ═══ -->
+<div class="slides-container" id="slides-container">
+
+  <!-- SLIDE 0: WELCOME -->
+  <div class="slide welcome-slide active" id="slide-0">
+    <div class="slide-inner">
+      <div class="welcome-badge">Free Verra Eligibility Check</div>
+      <h1 class="welcome-h1">Does your plastic project<br/>qualify for <span>Verra credits?</span></h1>
+      <p class="welcome-p">Answer 8 questions and get an instant eligibility assessment against the Verra Plastic Waste Reduction Standard. No registration required.</p>
+      <div class="welcome-features">
+        <span class="wf">Takes 2 minutes</span>
+        <span class="wf">No personal data needed</span>
+        <span class="wf">Instant result</span>
+      </div>
+      <button class="btn-start" onclick="startQuiz()">Check my eligibility →</button>
+      <div class="welcome-note">Completely free · No commitment · Confidential</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 1: ACTIVITY TYPE -->
+  <div class="slide" id="slide-1">
+    <div class="slide-inner">
+      <div class="q-step">Question 1 of 8</div>
+      <h2 class="q-headline">What type of plastic activity does your project involve?</h2>
+      <p class="q-sub">Select all that apply. Your activities determine which Verra methodology applies.</p>
+      <div class="multi-hint">Select one or more</div>
+      <div class="options" id="q1-options">
+        <button class="opt" data-group="activity" data-value="collection" onclick="multiSelect(this,'activity')">
+          <span class="opt-icon">🌊</span>
+          <span class="opt-text">
+            <span class="opt-label">Plastic waste collection</span>
+            <span class="opt-hint">Collecting from environment, waterways, dumpsites, or communities</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+        <button class="opt" data-group="activity" data-value="mechanical_recycling" onclick="multiSelect(this,'activity')">
+          <span class="opt-icon">🏭</span>
+          <span class="opt-text">
+            <span class="opt-label">Mechanical recycling</span>
+            <span class="opt-hint">Shredding, pelletising, or reforming plastic into new material</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+        <button class="opt" data-group="activity" data-value="chemical_recycling" onclick="multiSelect(this,'activity')">
+          <span class="opt-icon">⚗️</span>
+          <span class="opt-text">
+            <span class="opt-label">Chemical recycling</span>
+            <span class="opt-hint">Pyrolysis, gasification, or depolymerisation of plastic</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+        <button class="opt" data-group="activity" data-value="capacity_addition" onclick="multiSelect(this,'activity')">
+          <span class="opt-icon">📈</span>
+          <span class="opt-text">
+            <span class="opt-label">Expanding an existing facility</span>
+            <span class="opt-hint">Adding capacity to a current collection or recycling operation</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: LOCATION -->
+  <div class="slide" id="slide-2">
+    <div class="slide-inner">
+      <div class="q-step">Question 2 of 8</div>
+      <h2 class="q-headline">Where is your project located?</h2>
+      <p class="q-sub">Country and region help us identify jurisdiction-specific requirements and eligible plastic sources.</p>
+      <div class="text-input-wrap">
+        <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:6px">Country *</label>
+        <input class="text-input" id="q2-country" type="text" placeholder="e.g. Philippines, Indonesia, Ghana…" />
+      </div>
+      <div class="text-input-wrap" style="margin-top:14px">
+        <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:6px">Region / city <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+        <input class="text-input" id="q2-region" type="text" placeholder="e.g. Cebu, Jakarta, Accra" />
+      </div>
+      <div class="text-input-sub" style="margin-top:10px">Projects in all countries are eligible — location affects methodology applicability and baseline conditions.</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: START DATE -->
+  <div class="slide" id="slide-3">
+    <div class="slide-inner">
+      <div class="q-step">Question 3 of 8</div>
+      <h2 class="q-headline">When did (or will) your project begin?</h2>
+      <p class="q-sub">This is the date plastic waste collection or recycling activity commenced — or your planned start date. <strong>Projects must begin on or after 1 January 2016</strong> to be eligible under the Verra Plastic Program.</p>
+      <div class="date-grid">
+        <div>
+          <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:6px">Month</label>
+          <select class="text-input" id="q3-month" onchange="checkDateWarn()">
+            <option value="">Month</option>
+            <option>January</option><option>February</option><option>March</option>
+            <option>April</option><option>May</option><option>June</option>
+            <option>July</option><option>August</option><option>September</option>
+            <option>October</option><option>November</option><option>December</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:6px">Year</label>
+          <select class="text-input" id="q3-year" onchange="checkDateWarn()">
+            <option value="">Year</option>
+            <script>for(let y=new Date().getFullYear()+2;y>=2016;y--)document.write(`<option>${y}</option>`);</script>
+          </select>
+        </div>
+      </div>
+      <div id="date-warn" style="display:none;margin-top:14px;background:#FCEBEB;border:1px solid #F7C1C1;border-radius:8px;padding:12px 14px;font-size:13px;color:#A32D2D">
+        ⚠ Years before 2016 are outside the Verra eligibility window. Only activity from January 2016 onwards qualifies for credit issuance.
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: ANNUAL VOLUMES -->
+  <div class="slide" id="slide-4">
+    <div class="slide-inner">
+      <div class="q-step">Question 4 of 8</div>
+      <h2 class="q-headline">Roughly how much plastic does your project handle per year?</h2>
+      <p class="q-sub">An order-of-magnitude estimate is sufficient. This helps assess whether the project scale makes credit economics viable.</p>
+      <div class="options">
+        <button class="opt" data-group="volume" data-value="under50" onclick="singleSelect(this,'volume')">
+          <span class="opt-icon">🪣</span>
+          <span class="opt-text">
+            <span class="opt-label">Less than 50 tonnes / year</span>
+            <span class="opt-hint">Small-scale operations — economics may be marginal at this scale</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+        <button class="opt" data-group="volume" data-value="50-200" onclick="singleSelect(this,'volume')">
+          <span class="opt-icon">📦</span>
+          <span class="opt-text">
+            <span class="opt-label">50 – 200 tonnes / year</span>
+            <span class="opt-hint">Emerging project with growing throughput</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+        <button class="opt" data-group="volume" data-value="200-1000" onclick="singleSelect(this,'volume')">
+          <span class="opt-icon">🏗</span>
+          <span class="opt-text">
+            <span class="opt-label">200 – 1,000 tonnes / year</span>
+            <span class="opt-hint">Established operation with strong credit economics</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+        <button class="opt" data-group="volume" data-value="over1000" onclick="singleSelect(this,'volume')">
+          <span class="opt-icon">🏭</span>
+          <span class="opt-text">
+            <span class="opt-label">More than 1,000 tonnes / year</span>
+            <span class="opt-hint">Large-scale facility — excellent credit economics</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: END DESTINATION -->
+  <div class="slide" id="slide-5">
+    <div class="slide-inner">
+      <div class="q-step">Question 5 of 8</div>
+      <h2 class="q-headline">Where does the recovered or recycled plastic end up?</h2>
+      <p class="q-sub">Select all that apply. Verra's applicability conditions require material to flow to an appropriate destination — some options below are not permitted.</p>
+      <div class="multi-hint">Select one or more</div>
+      <div class="options">
+        <button class="opt" data-group="destination" data-value="recycler" onclick="multiSelect(this,'destination')">
+          <span class="opt-icon">♻️</span>
+          <span class="opt-text">
+            <span class="opt-label">Sold to a recycler or reprocessor</span>
+            <span class="opt-hint">Legitimate recyclate market — fully eligible</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+        <button class="opt" data-group="destination" data-value="energy_recovery" onclick="multiSelect(this,'destination')">
+          <span class="opt-icon">🔥</span>
+          <span class="opt-text">
+            <span class="opt-label">Energy recovery facility</span>
+            <span class="opt-hint">Controlled combustion with energy capture — eligible</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+        <button class="opt" data-group="destination" data-value="controlled_landfill" onclick="multiSelect(this,'destination')">
+          <span class="opt-icon">🏔</span>
+          <span class="opt-text">
+            <span class="opt-label">Controlled / sanitary landfill</span>
+            <span class="opt-hint">Managed, lined facility — eligible under some conditions</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+        <button class="opt danger" data-group="destination" data-value="open_burning" onclick="multiSelect(this,'destination')">
+          <span class="opt-icon">🚫</span>
+          <span class="opt-text">
+            <span class="opt-label">Open burning</span>
+            <span class="opt-hint">Not permitted under Verra PWRM — will flag as a blocker</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+        <button class="opt danger" data-group="destination" data-value="uncontrolled_landfill" onclick="multiSelect(this,'destination')">
+          <span class="opt-icon">🚫</span>
+          <span class="opt-text">
+            <span class="opt-label">Uncontrolled / open landfill</span>
+            <span class="opt-hint">Not permitted under Verra PWRM — will flag as a blocker</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+        <button class="opt" data-group="destination" data-value="unknown" onclick="multiSelect(this,'destination')">
+          <span class="opt-icon">❓</span>
+          <span class="opt-text">
+            <span class="opt-label">Not yet determined</span>
+            <span class="opt-hint">End destination is still being arranged</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: LEGAL BASIS -->
+  <div class="slide" id="slide-6">
+    <div class="slide-inner">
+      <div class="q-step">Question 6 of 8</div>
+      <h2 class="q-headline">Do you have a legal right to operate this project?</h2>
+      <p class="q-sub">Verra Standard 3.4 requires project proponents to demonstrate ownership or a legal right to collect or recycle plastic waste at the project site.</p>
+      <div class="options">
+        <button class="opt" data-group="legal" data-value="license" onclick="singleSelect(this,'legal')">
+          <span class="opt-icon">📄</span>
+          <span class="opt-text">
+            <span class="opt-label">Yes — government licence or permit</span>
+            <span class="opt-hint">We hold a formal waste management licence from a government authority</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+        <button class="opt" data-group="legal" data-value="contract" onclick="singleSelect(this,'legal')">
+          <span class="opt-icon">📝</span>
+          <span class="opt-text">
+            <span class="opt-label">Yes — commercial contract or agreement</span>
+            <span class="opt-hint">Contract with a municipality, waste generator, or land/site owner</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+        <button class="opt" data-group="legal" data-value="statutory" onclick="singleSelect(this,'legal')">
+          <span class="opt-icon">⚖️</span>
+          <span class="opt-text">
+            <span class="opt-label">Yes — statutory or regulatory mandate</span>
+            <span class="opt-hint">Our entity is a public body with a legal mandate to operate</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+        <button class="opt" data-group="legal" data-value="in_progress" onclick="singleSelect(this,'legal')">
+          <span class="opt-icon">⏳</span>
+          <span class="opt-text">
+            <span class="opt-label">Not yet — we're working on it</span>
+            <span class="opt-hint">We are in the process of obtaining the appropriate permissions</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+        <button class="opt danger" data-group="legal" data-value="none" onclick="singleSelect(this,'legal')">
+          <span class="opt-icon">❌</span>
+          <span class="opt-text">
+            <span class="opt-label">No — we don't have a legal basis yet</span>
+            <span class="opt-hint">No legal right to operate has been established</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: MANDATORY LAW -->
+  <div class="slide" id="slide-7">
+    <div class="slide-inner">
+      <div class="q-step">Question 7 of 8</div>
+      <h2 class="q-headline">Is this activity required by law in your country?</h2>
+      <p class="q-sub">Verra applies a <strong>regulatory surplus test</strong> — if your activity is legally mandated, it may not qualify for credits, since it is not going above and beyond what the law already requires.</p>
+      <div class="options">
+        <button class="opt" data-group="mandatorylaw" data-value="no" onclick="singleSelect(this,'mandatorylaw')">
+          <span class="opt-icon">✅</span>
+          <span class="opt-text">
+            <span class="opt-label">No — our activity is entirely voluntary</span>
+            <span class="opt-hint">No law requires us to collect or recycle this plastic</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+        <button class="opt" data-group="mandatorylaw" data-value="partial" onclick="singleSelect(this,'mandatorylaw')">
+          <span class="opt-icon">⚡</span>
+          <span class="opt-text">
+            <span class="opt-label">Partially — some aspects may be required</span>
+            <span class="opt-hint">Some elements of our activity might be legally required, others are voluntary</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+        <button class="opt danger" data-group="mandatorylaw" data-value="yes" onclick="singleSelect(this,'mandatorylaw')">
+          <span class="opt-icon">⚠️</span>
+          <span class="opt-text">
+            <span class="opt-label">Yes — it is legally required in our jurisdiction</span>
+            <span class="opt-hint">National or regional legislation mandates this specific activity</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+        <button class="opt" data-group="mandatorylaw" data-value="unknown" onclick="singleSelect(this,'mandatorylaw')">
+          <span class="opt-icon">❓</span>
+          <span class="opt-text">
+            <span class="opt-label">We're not sure — haven't checked yet</span>
+            <span class="opt-hint">We haven't completed a regulatory analysis</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: BARRIERS / ADDITIONALITY -->
+  <div class="slide" id="slide-8">
+    <div class="slide-inner">
+      <div class="q-step">Question 8 of 8</div>
+      <h2 class="q-headline">What makes your project additional? What barriers does it overcome?</h2>
+      <p class="q-sub">Verra requires proof that your project goes beyond business-as-usual by overcoming at least one significant barrier. Select all that apply to your project.</p>
+      <div class="multi-hint">Select one or more</div>
+      <div class="options">
+        <button class="opt" data-group="barriers" data-value="financial" onclick="multiSelect(this,'barriers')">
+          <span class="opt-icon">💰</span>
+          <span class="opt-text">
+            <span class="opt-label">Financial barriers</span>
+            <span class="opt-hint">Without credit revenue, the project wouldn't be economically viable — collection or processing costs exceed recyclate revenue</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+        <button class="opt" data-group="barriers" data-value="technological" onclick="multiSelect(this,'barriers')">
+          <span class="opt-icon">🔧</span>
+          <span class="opt-text">
+            <span class="opt-label">Technological or infrastructure barriers</span>
+            <span class="opt-hint">No suitable local recycling technology, market, or logistics infrastructure exists</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+        <button class="opt" data-group="barriers" data-value="common_practice" onclick="multiSelect(this,'barriers')">
+          <span class="opt-icon">🌍</span>
+          <span class="opt-text">
+            <span class="opt-label">Not common practice in our region</span>
+            <span class="opt-hint">This type of collection or recycling is not the prevailing practice in our area</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+        <button class="opt danger" data-group="barriers" data-value="none" onclick="singleSelect(this,'barriers')">
+          <span class="opt-icon">🤷</span>
+          <span class="opt-text">
+            <span class="opt-label">None of the above</span>
+            <span class="opt-hint">Our project doesn't face significant barriers — it is business-as-usual</span>
+          </span>
+          <span class="opt-check">✓</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: RESULTS -->
+  <div class="slide" id="slide-9">
+    <div class="slide-inner" id="results-inner">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+</div><!-- /slides -->
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav" id="bottom-nav">
+  <button class="btn-back" id="btn-back" onclick="goBack()" disabled>← Back</button>
+  <button class="btn-next" id="btn-next" onclick="goNext()" disabled>Next →</button>
+</div>
+
+
+<script>
+// ─── STATE ────────────────────────────────────────────────────────────────────
+const TOTAL_QUESTIONS = 8;
+let currentSlide = 0; // 0 = welcome, 1-8 = questions, 9 = results
+const answers = {};
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+function getSelected(group) {
+  return [...document.querySelectorAll(`[data-group="${group}"].selected`)].map(b => b.dataset.value);
+}
+function getSingle(group) {
+  const el = document.querySelector(`[data-group="${group}"].selected`);
+  return el ? el.dataset.value : null;
+}
+
+function singleSelect(btn, group) {
+  document.querySelectorAll(`[data-group="${group}"]`).forEach(b => b.classList.remove('selected'));
+  btn.classList.toggle('selected');
+  updateNextBtn();
+}
+
+function multiSelect(btn, group) {
+  // If "none" is already selected and something else clicked, deselect "none"
+  if (btn.dataset.value !== 'none') {
+    const noneBtn = document.querySelector(`[data-group="${group}"][data-value="none"]`);
+    if (noneBtn) noneBtn.classList.remove('selected');
+  }
+  // If "none" clicked, deselect everything else
+  if (btn.dataset.value === 'none') {
+    document.querySelectorAll(`[data-group="${group}"]`).forEach(b => b.classList.remove('selected'));
+  }
+  btn.classList.toggle('selected');
+  updateNextBtn();
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────────────────────────
+function startQuiz() { transitionTo(1); }
+
+function goNext() {
+  if (currentSlide === TOTAL_QUESTIONS) { showResults(); return; }
+  saveCurrentAnswer();
+  transitionTo(currentSlide + 1);
+}
+
+function goBack() {
+  if (currentSlide <= 1) return;
+  transitionTo(currentSlide - 1);
+}
+
+function transitionTo(target) {
+  const current = document.getElementById('slide-' + currentSlide);
+  const next    = document.getElementById('slide-' + target);
+
+  current.classList.remove('active');
+  current.classList.add(target > currentSlide ? 'exit-left' : 'enter-right');
+
+  next.style.transform = target > currentSlide ? 'translateX(60px)' : 'translateX(-60px)';
+  next.style.opacity = '0';
+  next.classList.add('active');
+
+  requestAnimationFrame(() => {
+    next.style.transition = 'transform .42s cubic-bezier(.4,0,.2,1), opacity .42s ease';
+    next.style.transform  = 'translateX(0)';
+    next.style.opacity    = '1';
+  });
+
+  setTimeout(() => {
+    current.classList.remove('exit-left','enter-right','active');
+    current.style.transform = '';
+    current.style.opacity   = '';
+  }, 450);
+
+  currentSlide = target;
+  updateUI();
+}
+
+function saveCurrentAnswer() {
+  switch (currentSlide) {
+    case 1: answers.activityTypes    = getSelected('activity'); break;
+    case 2: answers.country          = document.getElementById('q2-country').value.trim();
+            answers.region           = document.getElementById('q2-region').value.trim(); break;
+    case 3: answers.startMonth       = document.getElementById('q3-month').value;
+            answers.startYear        = document.getElementById('q3-year').value; break;
+    case 4: answers.volume           = getSingle('volume'); break;
+    case 5: answers.endDestinations  = getSelected('destination'); break;
+    case 6: answers.legalBasis       = getSingle('legal'); break;
+    case 7: answers.mandatoryLaw     = getSingle('mandatorylaw'); break;
+    case 8: answers.barriers         = getSelected('barriers'); break;
+  }
+}
+
+function updateUI() {
+  const isWelcome = currentSlide === 0;
+  const isResults = currentSlide === 9;
+  const isLast    = currentSlide === TOTAL_QUESTIONS;
+
+  document.getElementById('prog-bar').style.width =
+    isWelcome ? '0%' : isResults ? '100%' : (currentSlide / TOTAL_QUESTIONS * 100) + '%';
+
+  document.getElementById('stage-label').textContent =
+    (!isWelcome && !isResults) ? `${currentSlide} / ${TOTAL_QUESTIONS}` : '';
+
+  const back = document.getElementById('btn-back');
+  const next = document.getElementById('btn-next');
+  const nav  = document.getElementById('bottom-nav');
+
+  if (isWelcome) {
+    nav.style.display = 'none';
+  } else if (isResults) {
+    nav.style.display = 'flex';
+    back.style.display = 'none';
+    next.style.display = 'none';
+    // Show restart in results
+  } else {
+    nav.style.display = 'flex';
+    back.style.display = '';
+    next.style.display = '';
+    back.disabled = currentSlide <= 1;
+    if (isLast) {
+      next.textContent = 'Submit →';
+      next.className   = 'btn-submit';
+    } else {
+      next.textContent = 'Next →';
+      next.className   = 'btn-next';
+    }
+    updateNextBtn();
+  }
+}
+
+function updateNextBtn() {
+  const next = document.getElementById('btn-next');
+  let canProceed = false;
+  switch (currentSlide) {
+    case 1: canProceed = getSelected('activity').length > 0; break;
+    case 2: canProceed = document.getElementById('q2-country').value.trim().length > 0; break;
+    case 3: canProceed = document.getElementById('q3-year').value !== ''; break;
+    case 4: canProceed = !!getSingle('volume'); break;
+    case 5: canProceed = getSelected('destination').length > 0; break;
+    case 6: canProceed = !!getSingle('legal'); break;
+    case 7: canProceed = !!getSingle('mandatorylaw'); break;
+    case 8: canProceed = getSelected('barriers').length > 0; break;
+    default: canProceed = true;
+  }
+  next.disabled = !canProceed;
+}
+
+// Enable next when text input changes
+document.getElementById('q2-country').addEventListener('input', updateNextBtn);
+document.getElementById('q3-year').addEventListener('change', updateNextBtn);
+
+function checkDateWarn() {
+  const year = parseInt(document.getElementById('q3-year').value);
+  document.getElementById('date-warn').style.display =
+    (year && year < 2016) ? 'block' : 'none';
+  updateNextBtn();
+}
+
+// ─── CONFORMANCE CHECK ────────────────────────────────────────────────────────
+function runEligibilityCheck(a) {
+  const blockers = [], cautions = [];
+
+  // B1: prohibited end destinations
+  const prohibited = ['open_burning','uncontrolled_landfill'];
+  if (a.endDestinations && a.endDestinations.some(d => prohibited.includes(d))) {
+    blockers.push({
+      title: 'Prohibited end destination',
+      detail: 'Open burning and uncontrolled landfill are not permitted under Verra PWRM0001/PWRM0002. Material must flow to a recycler, energy recovery facility, or controlled landfill.'
+    });
+  }
+
+  // B2: no legal basis
+  if (a.legalBasis === 'none') {
+    blockers.push({
+      title: 'No legal right to operate',
+      detail: 'Verra Standard 3.4 requires a demonstrable legal basis to collect or recycle plastic. A government licence, contract, or statutory mandate is required.'
+    });
+  }
+
+  // B3: mandatory law
+  if (a.mandatoryLaw === 'yes') {
+    blockers.push({
+      title: 'Activity may be legally mandated',
+      detail: 'Under Verra\'s regulatory surplus test (PWRM Step 1), activities required by law cannot generate credits — they are not going above and beyond legal requirements.'
+    });
+  }
+
+  // B4: no barriers
+  if (a.barriers && a.barriers.includes('none')) {
+    blockers.push({
+      title: 'No additionality barriers identified',
+      detail: 'Verra requires proof that the project overcomes at least one significant barrier (financial, technological, or common practice). Business-as-usual activities do not qualify.'
+    });
+  }
+
+  // B5: start year before 2016
+  if (a.startYear && parseInt(a.startYear) < 2016) {
+    blockers.push({
+      title: 'Project start date pre-dates eligibility window',
+      detail: 'The Verra Plastic Program only covers activity from 1 January 2016 onwards. Projects starting before this date cannot generate credits for pre-2016 activity.'
+    });
+  }
+
+  // Cautions
+  if (a.legalBasis === 'in_progress') {
+    cautions.push({
+      title: 'Legal basis in progress',
+      detail: 'You\'re working on securing the legal right to operate. This must be in place before validation — Halcyon can advise on what\'s needed.'
+    });
+  }
+  if (a.mandatoryLaw === 'partial') {
+    cautions.push({
+      title: 'Partial mandatory law — regulatory analysis needed',
+      detail: 'A detailed regulatory surplus analysis will be required at validation to confirm which activities are additional and which are legally mandated.'
+    });
+  }
+  if (a.mandatoryLaw === 'unknown') {
+    cautions.push({
+      title: 'Regulatory status unconfirmed',
+      detail: 'A regulatory analysis is required before validation. Halcyon can help assess whether any mandatory laws apply in your jurisdiction.'
+    });
+  }
+  if (a.volume === 'under50') {
+    cautions.push({
+      title: 'Low volumes — credit economics may be marginal',
+      detail: 'At less than 50 t/yr, fixed costs for validation, verification, and registry fees may significantly reduce net returns. Aggregating with other projects could improve viability.'
+    });
+  }
+  if (a.endDestinations && a.endDestinations.includes('unknown')) {
+    cautions.push({
+      title: 'End destination not yet confirmed',
+      detail: 'The material end destination must be confirmed before validation. This is a key applicability condition under PWRM0001/PWRM0002.'
+    });
+  }
+
+  const status = blockers.length > 0 ? 'blocked' : cautions.length > 0 ? 'review' : 'eligible';
+  return { blockers, cautions, status };
+}
+
+// ─── RESULTS RENDER ───────────────────────────────────────────────────────────
+function showResults() {
+  saveCurrentAnswer();
+  const result = runEligibilityCheck(answers);
+
+  const actLabels = {
+    collection: 'Plastic waste collection', mechanical_recycling: 'Mechanical recycling',
+    chemical_recycling: 'Chemical recycling', capacity_addition: 'Capacity addition'
+  };
+  const volLabels = {
+    'under50':'< 50 t/yr','50-200':'50–200 t/yr','200-1000':'200–1,000 t/yr','over1000':'> 1,000 t/yr'
+  };
+
+  const statusMap = {
+    eligible: {
+      cls:'eligible', icon:'🎉',
+      badge:'Eligibility confirmed',
+      h2:'Your project appears eligible for Verra Plastic Credits',
+      p:'Based on your answers, your project meets the core eligibility criteria for the Verra Plastic Waste Reduction Standard. The next step is a detailed scoping assessment to confirm methodology fit and prepare your financial model.'
+    },
+    review: {
+      cls:'review', icon:'🔍',
+      badge:'Likely eligible — some items to review',
+      h2:'Your project looks promising with a few points to clarify',
+      p:'No hard blockers detected. There are some areas that will need review during the validation process. Halcyon can help navigate these — they are typically straightforward to resolve.'
+    },
+    blocked: {
+      cls:'blocked', icon:'⚠️',
+      badge:'Eligibility issues identified',
+      h2:'We\'ve found some issues that affect eligibility',
+      p:'One or more of your answers triggers a flag against the Verra Plastic Standard. These will need to be resolved before your project can proceed to registration. Halcyon can advise on the best path forward.'
+    }
+  };
+
+  const s = statusMap[result.status];
+
+  let flagsHTML = '';
+  if (result.blockers.length > 0) {
+    flagsHTML += '<div class="result-flags">' +
+      result.blockers.map(f => `
+        <div class="result-flag blocker">
+          <div class="result-flag-label">🚫 Blocker</div>
+          <div class="result-flag-title">${f.title}</div>
+          <div class="result-flag-detail">${f.detail}</div>
+        </div>`).join('') + '</div>';
+  }
+  if (result.cautions.length > 0) {
+    flagsHTML += '<div class="result-flags">' +
+      result.cautions.map(f => `
+        <div class="result-flag caution">
+          <div class="result-flag-label">⚠ Caution</div>
+          <div class="result-flag-title">${f.title}</div>
+          <div class="result-flag-detail">${f.detail}</div>
+        </div>`).join('') + '</div>';
+  }
+
+  const actList = (answers.activityTypes||[]).map(a => actLabels[a]||a).join(', ');
+  const methodology = (answers.activityTypes||[]).includes('collection') && (answers.activityTypes||[]).some(a=>['mechanical_recycling','chemical_recycling'].includes(a))
+    ? 'PWRM0001 + PWRM0002' : (answers.activityTypes||[]).includes('collection') ? 'PWRM0001' : 'PWRM0002';
+
+  document.getElementById('results-inner').innerHTML = `
+    <div class="result-card ${s.cls}">
+      <div class="result-icon">${s.icon}</div>
+      <div class="result-badge">${s.badge}</div>
+      <h2 class="result-h2">${s.h2}</h2>
+      <p class="result-p">${s.p}</p>
+    </div>
+
+    ${flagsHTML}
+
+    <div class="next-steps-card">
+      <h3>Your project snapshot</h3>
+      ${answers.country ? `<div style="display:flex;gap:10px;margin-bottom:8px"><span style="font-size:12px;color:var(--muted);width:120px;flex-shrink:0">Location</span><span style="font-size:12px;color:var(--body)">${answers.country}${answers.region ? ', '+answers.region : ''}</span></div>` : ''}
+      ${actList ? `<div style="display:flex;gap:10px;margin-bottom:8px"><span style="font-size:12px;color:var(--muted);width:120px;flex-shrink:0">Activities</span><span style="font-size:12px;color:var(--body)">${actList}</span></div>` : ''}
+      <div style="display:flex;gap:10px;margin-bottom:8px"><span style="font-size:12px;color:var(--muted);width:120px;flex-shrink:0">Methodology</span><span style="font-size:12px;color:var(--body)">${methodology}</span></div>
+      ${answers.volume ? `<div style="display:flex;gap:10px;margin-bottom:8px"><span style="font-size:12px;color:var(--muted);width:120px;flex-shrink:0">Annual volume</span><span style="font-size:12px;color:var(--body)">${volLabels[answers.volume]||''}</span></div>` : ''}
+      <div style="display:flex;gap:10px"><span style="font-size:12px;color:var(--muted);width:120px;flex-shrink:0">Credit price range</span><span style="font-size:12px;color:var(--body)">$200–$800 / credit (1 credit = 1 tonne)</span></div>
+    </div>
+
+    ${result.status !== 'blocked' ? `
+    <div class="next-steps-card">
+      <h3>What happens next</h3>
+      <div class="ns-step"><div class="ns-num">1</div><div class="ns-text"><div class="ns-title">Register for a Halcyon account</div><div class="ns-sub">Create your project portal — free, takes 2 minutes</div></div></div>
+      <div class="ns-step"><div class="ns-num">2</div><div class="ns-text"><div class="ns-title">Complete the full scoping questionnaire</div><div class="ns-sub">21 questions covering all Verra Pre-Engagement RFI items</div></div></div>
+      <div class="ns-step"><div class="ns-num">3</div><div class="ns-text"><div class="ns-title">Receive your financial model</div><div class="ns-sub">Halcyon prepares a detailed financial model and business case — at no cost</div></div></div>
+      <div class="ns-step"><div class="ns-num">4</div><div class="ns-text"><div class="ns-title">Begin the validation pathway</div><div class="ns-sub">Halcyon manages the full Verra registration and credit issuance process</div></div></div>
+    </div>` : `
+    <div class="next-steps-card">
+      <h3>What to do next</h3>
+      <div class="ns-step"><div class="ns-num">1</div><div class="ns-text"><div class="ns-title">Review the blockers above</div><div class="ns-sub">Each blocker has a clear path to resolution</div></div></div>
+      <div class="ns-step"><div class="ns-num">2</div><div class="ns-text"><div class="ns-title">Contact Halcyon for a consultation</div><div class="ns-sub">Our team can advise on whether your blockers can be resolved</div></div></div>
+      <div class="ns-step"><div class="ns-num">3</div><div class="ns-text"><div class="ns-title">Re-run the eligibility check</div><div class="ns-sub">Once issues are resolved, check again — projects often become eligible</div></div></div>
+    </div>`}
+
+    <div class="ocean-cta">
+      <h3>${result.status !== 'blocked' ? 'Ready to start your application?' : 'Speak to a Halcyon expert'}</h3>
+      <p>${result.status !== 'blocked'
+        ? 'Create a free account to access your project portal, complete the full scoping questionnaire, and receive your financial model.'
+        : 'Our team can help you understand whether your blockers can be resolved and what the path forward looks like for your project.'}</p>
+      <div class="cta-btn-row">
+        <a class="btn-cta-gold" href="halcyon-portal.html">${result.status !== 'blocked' ? 'Create free account →' : 'Book a consultation →'}</a>
+        <button class="btn-cta-ghost" onclick="restartQuiz()">Start over</button>
+      </div>
+    </div>
+    <div style="text-align:center;font-size:11px;color:var(--border);padding-bottom:40px">Halcyon Partners · Confidential · ${new Date().getFullYear()}</div>
+  `;
+
+  transitionTo(9);
+}
+
+function restartQuiz() {
+  // Reset all selections
+  document.querySelectorAll('.opt.selected,.toggle-btn.selected').forEach(b => b.classList.remove('selected'));
+  document.getElementById('q2-country').value = '';
+  document.getElementById('q2-region').value  = '';
+  document.getElementById('q3-month').value   = '';
+  document.getElementById('q3-year').value    = '';
+  document.getElementById('date-warn').style.display = 'none';
+  Object.keys(answers).forEach(k => delete answers[k]);
+  transitionTo(0);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+document.getElementById('bottom-nav').style.display = 'none';
+</script>
+</body>
+</html>
